@@ -150,7 +150,7 @@
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
                 <div>
                     <p class="text-sm font-medium text-slate-500">Revenue Stream</p>
-                    <h3 id="stat-revenue" class="text-2xl font-bold text-slate-800 mt-1">$0.00</h3>
+                    <h3 id="stat-revenue" class="text-2xl font-bold text-slate-800 mt-1">RM 0.00</h3>
                     <p class="text-xs text-emerald-600 mt-1 flex items-center gap-0.5 font-medium">
                         <i data-lucide="info" class="w-3.5 h-3.5"></i>
                         Deposits & balances
@@ -344,7 +344,7 @@
                             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
                                 <i data-lucide="phone" class="w-4 h-4"></i>
                             </span>
-                            <input type="tel" id="input-phone" placeholder="+1 (555) 000-0000" class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all">
+                            <input type="tel" id="input-phone" placeholder="+6012-345-6789" class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all">
                         </div>
                     </div>
                     <div>
@@ -390,7 +390,7 @@
                     <div>
                         <label for="input-unit" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Unit/Room Selected</label>
                         <select id="input-unit" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all text-slate-600">
-                            <option value="Main House">The Main House Suite</option>
+                            <option value="Main Suite">Main House Suite</option>
                         </select>
                     </div>
                 </div>
@@ -398,21 +398,21 @@
                 <!-- Payments Grid -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                     <div>
-                        <label for="input-total" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Total Amount ($)</label>
+                        <label for="input-total" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Total Amount (RM)</label>
                         <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
-                                <strong>$</strong>
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 pointer-events-none">
+                                <strong class="text-xs">RM</strong>
                             </span>
-                            <input type="number" id="input-total" step="0.01" min="0" placeholder="0.00" class="w-full pl-8 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all">
+                            <input type="number" id="input-total" step="0.01" min="0" placeholder="0.00" class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all">
                         </div>
                     </div>
                     <div>
-                        <label for="input-deposit" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Deposit Amount ($)</label>
+                        <label for="input-deposit" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Deposit Amount (RM)</label>
                         <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
-                                <strong>$</strong>
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 pointer-events-none">
+                                <strong class="text-xs">RM</strong>
                             </span>
-                            <input type="number" id="input-deposit" step="0.01" min="0" placeholder="0.00" class="w-full pl-8 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all">
+                            <input type="number" id="input-deposit" step="0.01" min="0" placeholder="0.00" class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all">
                         </div>
                     </div>
                 </div>
@@ -459,7 +459,7 @@
                 id: "booking-101",
                 guestName: "Samantha Miller",
                 email: "sam.miller@outlook.com",
-                phone: "+1 (415) 890-3421",
+                phone: "+6012-890-3421",
                 checkIn: getOffsetDate(-3),
                 checkOut: getOffsetDate(2),
                 guestsCount: 4,
@@ -473,7 +473,7 @@
                 id: "booking-102",
                 guestName: "Oliver Zhang",
                 email: "ozhang@gmail.com",
-                phone: "+1 (628) 293-1155",
+                phone: "+6017-293-1155",
                 checkIn: getOffsetDate(5),
                 checkOut: getOffsetDate(10),
                 guestsCount: 2,
@@ -501,7 +501,7 @@
                 id: "booking-104",
                 guestName: "The Henderson Family",
                 email: "david.henderson@family.com",
-                phone: "+1 (312) 555-8933",
+                phone: "+6013-555-8933",
                 checkIn: getOffsetDate(-10),
                 checkOut: getOffsetDate(-6),
                 guestsCount: 6,
@@ -610,7 +610,7 @@
             document.getElementById('stat-deposit-progress').style.width = `${ratio}%`;
 
             document.getElementById('stat-total-people').innerText = totalVisitors;
-            document.getElementById('stat-revenue').innerText = `$${projectedIncome.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('stat-revenue').innerText = `RM ${projectedIncome.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         }
 
         // CONVERT STRING DATES TO STATS
@@ -737,8 +737,8 @@
                         </div>
                     </td>
                     <td class="py-4 px-6">
-                        <div class="font-bold text-slate-800">$${(parseFloat(b.totalPrice) || 0).toFixed(2)}</div>
-                        <div class="text-xs text-slate-400 mt-0.5">Dep: $${(parseFloat(b.depositAmount) || 0).toFixed(2)}</div>
+                        <div class="font-bold text-slate-800">RM ${(parseFloat(b.totalPrice) || 0).toFixed(2)}</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Dep: RM ${(parseFloat(b.depositAmount) || 0).toFixed(2)}</div>
                     </td>
                     <td class="py-4 px-6 text-center">
                         ${depositBadge}
@@ -788,7 +788,7 @@
                     banner.classList.remove('hidden');
                     counter.innerText = `${diffDays} ${diffDays === 1 ? 'Night' : 'Nights'}`;
                     
-                    // Simple logic to default pricing if empty to save user time ($150 per night)
+                    // Simple logic to default pricing if empty to save user time (RM 150 per night)
                     const totalInput = document.getElementById('input-total');
                     const depositInput = document.getElementById('input-deposit');
                     if (!totalInput.value) {
@@ -831,6 +831,7 @@
             }, 10);
         }
 
+        // CLOSE MODAL
         function closeModal() {
             const modal = document.getElementById('booking-modal');
             modal.querySelector('.bg-white').classList.remove('scale-100');
