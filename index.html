@@ -162,83 +162,133 @@
             </div>
         </section>
 
-        <!-- FILTERS AND TABLE CONTAINER -->
-        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-8">
-            <!-- TABLE HEADER + CONTROLS -->
-            <div class="p-6 border-b border-slate-200 bg-slate-50/50 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <!-- Left: Title -->
-                <div>
-                    <h2 class="text-lg font-bold text-slate-800">Booking Registry</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Manage details, deposits, and schedule for your guests</p>
-                </div>
+        <!-- TWO COLUMN INTERACTIVE CONTAINER -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-8">
+            <!-- Left Column: Registry Table (Span 8) -->
+            <div class="lg:col-span-8 space-y-6">
+                <!-- FILTERS AND TABLE CONTAINER -->
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <!-- TABLE HEADER + CONTROLS -->
+                    <div class="p-6 border-b border-slate-200 bg-slate-50/50 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        <!-- Left: Title -->
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">Booking Registry</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Manage details, deposits, and schedule for your guests</p>
+                        </div>
 
-                <!-- Right: Interactive Controls -->
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                    <!-- Search Input -->
-                    <div class="relative flex-grow sm:max-w-xs">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
-                            <i data-lucide="search" class="w-4 h-4"></i>
-                        </span>
-                        <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Search guest name..." class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all bg-white placeholder-slate-400">
+                        <!-- Right: Interactive Controls -->
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                            <!-- Search Input -->
+                            <div class="relative flex-grow sm:max-w-xs">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                                    <i data-lucide="search" class="w-4 h-4"></i>
+                                </span>
+                                <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Search guest name..." class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all bg-white placeholder-slate-400">
+                            </div>
+
+                            <!-- Deposit Status Filter -->
+                            <select id="filter-deposit" onchange="applyFilters()" class="px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition bg-white text-slate-600 font-medium">
+                                <option value="all">All Payments</option>
+                                <option value="paid">Deposit Paid</option>
+                                <option value="unpaid">Deposit Unpaid</option>
+                            </select>
+
+                            <!-- Stay Status Filter -->
+                            <select id="filter-status" onchange="applyFilters()" class="px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition bg-white text-slate-600 font-medium">
+                                <option value="all">All Stays</option>
+                                <option value="Upcoming">Upcoming</option>
+                                <option value="Active">Currently Active</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
                     </div>
 
-                    <!-- Deposit Status Filter -->
-                    <select id="filter-deposit" onchange="applyFilters()" class="px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition bg-white text-slate-600 font-medium">
-                        <option value="all">All Payments</option>
-                        <option value="paid">Deposit Paid</option>
-                        <option value="unpaid">Deposit Unpaid</option>
-                    </select>
+                    <!-- TABLE CONTENT (Responsive Wrapper) -->
+                    <div class="overflow-x-auto w-full">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 bg-slate-50/50 text-slate-400 text-[11px] font-bold tracking-wider uppercase">
+                                    <th class="py-4 px-6">Guest Info</th>
+                                    <th class="py-4 px-6">Dates & Stay Duration</th>
+                                    <th class="py-4 px-6 text-center">People Count</th>
+                                    <th class="py-4 px-6">Financial Balance</th>
+                                    <th class="py-4 px-6 text-center">Deposit Status</th>
+                                    <th class="py-4 px-6 text-center">Stay Status</th>
+                                    <th class="py-4 px-6 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookings-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Bookings will be loaded here dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
 
-                    <!-- Stay Status Filter -->
-                    <select id="filter-status" onchange="applyFilters()" class="px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition bg-white text-slate-600 font-medium">
-                        <option value="all">All Stays</option>
-                        <option value="Upcoming">Upcoming</option>
-                        <option value="Active">Currently Active</option>
-                        <option value="Completed">Completed</option>
-                    </select>
-                </div>
+                    <!-- EMPTY STATE PLACEHOLDER -->
+                    <div id="empty-state" class="hidden flex-col items-center justify-center py-16 px-4 text-center">
+                        <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-4">
+                            <i data-lucide="inbox" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-base font-semibold text-slate-800">No bookings found</h3>
+                        <p class="text-slate-500 text-xs mt-1 max-w-sm">Try adjusting your filters or search criteria, or add a brand new booking log to get started.</p>
+                        <button onclick="openBookingModal()" class="mt-4 bg-amber-50 text-amber-700 hover:bg-amber-100 font-semibold text-xs px-4 py-2 rounded-xl border border-amber-200/50 transition">
+                            Add First Booking
+                        </button>
+                    </div>
+
+                    <!-- TABLE FOOTER / COUNTER -->
+                    <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-medium">
+                        <div id="row-count">Showing 0 of 0 bookings</div>
+                        <div class="flex items-center gap-1">
+                            <span>* Status is automatically calculated based on system dates.</span>
+                        </div>
+                    </div>
+                </section>
             </div>
 
-            <!-- TABLE CONTENT (Responsive Wrapper) -->
-            <div class="overflow-x-auto w-full">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-slate-200 bg-slate-50/50 text-slate-400 text-[11px] font-bold tracking-wider uppercase">
-                            <th class="py-4 px-6">Guest Info</th>
-                            <th class="py-4 px-6">Dates & Stay Duration</th>
-                            <th class="py-4 px-6 text-center">People Count</th>
-                            <th class="py-4 px-6">Financial Balance</th>
-                            <th class="py-4 px-6 text-center">Deposit Status</th>
-                            <th class="py-4 px-6 text-center">Stay Status</th>
-                            <th class="py-4 px-6 text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="bookings-tbody" class="divide-y divide-slate-100 text-sm">
-                        <!-- Bookings will be loaded here dynamically -->
-                    </tbody>
-                </table>
-            </div>
+            <!-- Right Column: Interactive Calendar (Span 4) -->
+            <div class="lg:col-span-4">
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800">Occupancy Calendar</h2>
+                            <p class="text-[11px] text-slate-400">Click booked day to query, empty day to reserve</p>
+                        </div>
+                        <!-- Month Navigation -->
+                        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                            <button onclick="changeCalMonth(-1)" class="p-1 hover:bg-white rounded-lg text-slate-600 transition shadow-xs">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+                            <span id="calendar-title" class="text-xs font-bold text-slate-700 min-w-[85px] text-center px-1">June 2026</span>
+                            <button onclick="changeCalMonth(1)" class="p-1 hover:bg-white rounded-lg text-slate-600 transition shadow-xs">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
 
-            <!-- EMPTY STATE PLACEHOLDER -->
-            <div id="empty-state" class="hidden flex-col items-center justify-center py-16 px-4 text-center">
-                <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-4">
-                    <i data-lucide="inbox" class="w-8 h-8"></i>
-                </div>
-                <h3 class="text-base font-semibold text-slate-800">No bookings found</h3>
-                <p class="text-slate-500 text-xs mt-1 max-w-sm">Try adjusting your filters or search criteria, or add a brand new booking log to get started.</p>
-                <button onclick="openBookingModal()" class="mt-4 bg-amber-50 text-amber-700 hover:bg-amber-100 font-semibold text-xs px-4 py-2 rounded-xl border border-amber-200/50 transition">
-                    Add First Booking
-                </button>
-            </div>
+                    <!-- Days Header -->
+                    <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 uppercase mb-2">
+                        <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+                    </div>
+                    
+                    <!-- Days Grid container -->
+                    <div id="calendar-days-grid" class="grid grid-cols-7 gap-1">
+                        <!-- Instantiated by JS -->
+                    </div>
 
-            <!-- TABLE FOOTER / COUNTER -->
-            <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-medium">
-                <div id="row-count">Showing 0 of 0 bookings</div>
-                <div class="flex items-center gap-1">
-                    <span>* Status is automatically calculated based on system dates.</span>
-                </div>
+                    <!-- Legend -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                        <span class="flex items-center gap-1">
+                            <span class="w-2.5 h-2.5 rounded bg-amber-100 border border-amber-300"></span> 
+                            Booked stays
+                        </span>
+                        <span class="flex items-center gap-1">
+                            <span class="w-2.5 h-2.5 rounded bg-slate-900"></span> 
+                            Today
+                        </span>
+                    </div>
+                </section>
             </div>
-        </section>
+        </div>
     </main>
 
     <!-- FOOTER -->
@@ -468,6 +518,10 @@
 
         // Global State Array
         let bookings = [];
+        
+        // Interactive Calendar Date State
+        let calYear = new Date().getFullYear();
+        let calMonth = new Date().getMonth();
 
         // Helper: Date generation relative to today for dynamic demo context
         function getOffsetDate(daysOffset) {
@@ -597,6 +651,7 @@
 
             renderBookingsTable(filtered);
             calculateMetrics();
+            renderCalendar();
         }
 
         // TABLE INJECTOR
@@ -913,6 +968,108 @@
 
             toast.querySelector('#toast-cancel').addEventListener('click', handleCancel);
             toast.querySelector('#toast-confirm').addEventListener('click', handleConfirm);
+        }
+
+        // INTERACTIVE OCCUPANCY CALENDAR ENGINE
+        function changeCalMonth(direction) {
+            calMonth += direction;
+            if (calMonth > 11) {
+                calMonth = 0;
+                calYear++;
+            } else if (calMonth < 0) {
+                calMonth = 11;
+                calYear--;
+            }
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const daysGrid = document.getElementById('calendar-days-grid');
+            if (!daysGrid) return;
+            daysGrid.innerHTML = '';
+
+            const monthNames = [
+                "January", "February", "March", "April", "May", "June", 
+                "July", "August", "September", "October", "November", "December"
+            ];
+            
+            document.getElementById('calendar-title').innerText = `${monthNames[calMonth]} ${calYear}`;
+
+            const firstDayIndex = new Date(calYear, calMonth, 1).getDay();
+            const totalDays = new Date(calYear, calMonth + 1, 0).getDate();
+            const todayStr = new Date().toISOString().split('T')[0];
+
+            // 1. Render empty grid offsets representing prior month days
+            for (let i = 0; i < firstDayIndex; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = "h-11 rounded-xl bg-slate-50/40 border border-transparent";
+                daysGrid.appendChild(emptyCell);
+            }
+
+            // 2. Render each day of the active month
+            for (let day = 1; day <= totalDays; day++) {
+                const mStr = String(calMonth + 1).padStart(2, '0');
+                const dStr = String(day).padStart(2, '0');
+                const dateKey = `${calYear}-${mStr}-${dStr}`;
+
+                // Check active stay occupancy range: checkIn <= day < checkOut (checkout day has no sleepover stay)
+                const activeStays = bookings.filter(b => dateKey >= b.checkIn && dateKey < b.checkOut);
+                const isBooked = activeStays.length > 0;
+                const isToday = dateKey === todayStr;
+
+                const dayCell = document.createElement('div');
+                let cellClasses = "h-11 rounded-xl flex flex-col justify-between items-center p-1 border transition relative cursor-pointer group/calday ";
+
+                // Dynamic Styling based on state priorities
+                if (isBooked) {
+                    cellClasses += "bg-amber-100 border-amber-200 text-amber-900 font-bold hover:bg-amber-200";
+                } else if (isToday) {
+                    cellClasses += "bg-slate-900 border-slate-950 text-white font-bold hover:bg-slate-800";
+                } else {
+                    cellClasses += "bg-white border-slate-100 text-slate-700 hover:bg-slate-50";
+                }
+
+                dayCell.className = cellClasses;
+
+                // Tooltip creation for Hover states
+                let tooltipHtml = "";
+                if (isBooked) {
+                    const guestsText = activeStays.map(s => `• ${s.guestName} (${s.unit || 'Main Suite'})`).join('<br>');
+                    tooltipHtml = `
+                        <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-48 bg-slate-900 text-white text-[10px] p-2.5 rounded-lg shadow-lg opacity-0 pointer-events-none group-hover/calday:opacity-100 transition duration-150 z-30 leading-relaxed text-left">
+                            <span class="font-bold block text-amber-400 mb-1">Stay Occupancy:</span>
+                            ${guestsText}
+                            <div class="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-slate-900"></div>
+                        </div>
+                    `;
+                }
+
+                dayCell.innerHTML = `
+                    <span class="text-xs leading-none">${day}</span>
+                    ${isBooked ? `<span class="w-1.5 h-1.5 rounded-full bg-amber-600 mt-1"></span>` : ''}
+                    ${isToday && !isBooked ? `<span class="w-1.5 h-1.5 rounded-full bg-white mt-1"></span>` : ''}
+                    ${tooltipHtml}
+                `;
+
+                // Interactive click features
+                dayCell.onclick = () => {
+                    if (isBooked) {
+                        // Click a booked night to filter Registry for that guest instantly
+                        const targetSearch = activeStays[0].guestName;
+                        document.getElementById('filter-search').value = targetSearch;
+                        applyFilters();
+                        showToast(`Filtered list to show ${targetSearch}`, "info");
+                    } else {
+                        // Click an empty date to immediately open wizard preset to this check-in
+                        openBookingModal();
+                        document.getElementById('input-checkin').value = dateKey;
+                        calculateNightsAndDefaults();
+                        showToast(`Initiating reservation starting ${formatShortDate(dateKey)}`, "info");
+                    }
+                };
+
+                daysGrid.appendChild(dayCell);
+            }
         }
 
         // TOAST ENGINE (Custom non-blocking notifications)
