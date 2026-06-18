@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CozyHaven - Homestay Host Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind Custom Configuration for Palette -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fdf8f6',
+                            100: '#f2e8e5',
+                            500: '#d97706', /* amber-600 alternative */
+                            600: '#b45309',
+                            700: '#78350f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- TOP NAVIGATION -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3">
+                    <div class="bg-amber-100 text-amber-700 p-2 rounded-xl">
+                        <i data-lucide="home" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold bg-gradient-to-r from-amber-700 to-amber-500 bg-clip-text text-transparent">CozyHaven</span>
+                        <span class="text-xs block text-slate-400 font-medium">Homestay Manager</span>
+                    </div>
+                </div>
+
+                <!-- Right Side Actions -->
+                <div class="flex items-center space-x-3">
+                    <button onclick="exportData()" class="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 transition hover:bg-slate-50" title="Export current data to JSON file">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Backup</span>
+                    </button>
+                    <label for="import-file" class="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 cursor-pointer transition hover:bg-slate-50" title="Import data from JSON file">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Restore</span>
+                    </label>
+                    <input type="file" id="import-file" accept=".json" onchange="importData(event)" class="hidden">
+                    
+                    <span class="h-6 w-px bg-slate-200 hidden sm:block"></span>
+                    
+                    <button onclick="openBookingModal()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 shadow-sm shadow-amber-600/10 transition duration-150 ease-in-out active:scale-95">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>New Booking</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN BODY CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- WELCOME BANNER -->
+        <div class="mb-8 bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg shadow-slate-900/10">
+            <div class="absolute right-0 bottom-0 top-0 opacity-10 w-1/3 flex items-center justify-center">
+                <i data-lucide="calendar" class="w-64 h-64 -mr-16"></i>
+            </div>
+            <div class="relative z-10 max-w-xl">
+                <span class="inline-flex items-center gap-1.5 bg-amber-500/20 text-amber-300 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-3">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Host Live View
+                </span>
+                <h1 id="welcome-text" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Welcome Back!</h1>
+                <p class="text-slate-300 mt-2 text-sm sm:text-base leading-relaxed">Here is an overview of your homestay bookings, occupancy rates, deposits collected, and incoming reservations.</p>
+            </div>
+        </div>
+
+        <!-- METRICS CARDS -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <!-- Metric 1: Total Bookings -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Total Bookings</p>
+                    <h3 id="stat-total-bookings" class="text-2xl font-bold text-slate-800 mt-1">0</h3>
+                    <p id="stat-total-sub" class="text-xs text-slate-400 mt-1">All time logged</p>
+                </div>
+                <div class="bg-indigo-50 text-indigo-600 p-3 rounded-xl">
+                    <i data-lucide="book-open" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- Metric 2: Deposit Paid Ratio -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Deposits Paid</p>
+                    <h3 id="stat-deposit-paid" class="text-2xl font-bold text-slate-800 mt-1">0 / 0</h3>
+                    <!-- Simple indicator bar -->
+                    <div class="w-24 bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden">
+                        <div id="stat-deposit-progress" class="bg-emerald-500 h-full rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="bg-emerald-50 text-emerald-600 p-3 rounded-xl">
+                    <i data-lucide="dollar-sign" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- Metric 3: Active & Upcoming Guests -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Total Visitors</p>
+                    <h3 id="stat-total-people" class="text-2xl font-bold text-slate-800 mt-1">0</h3>
+                    <p class="text-xs text-slate-400 mt-1">Across active/future stays</p>
+                </div>
+                <div class="bg-amber-50 text-amber-600 p-3 rounded-xl">
+                    <i data-lucide="users" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- Metric 4: Projected Income -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Revenue Stream</p>
+                    <h3 id="stat-revenue" class="text-2xl font-bold text-slate-800 mt-1">$0.00</h3>
+                    <p class="text-xs text-emerald-600 mt-1 flex items-center gap-0.5 font-medium">
+                        <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                        Deposits & balances
+                    </p>
+                </div>
+                <div class="bg-sky-50 text-sky-600 p-3 rounded-xl">
+                    <i data-lucide="trending-up" class="w-6 h-6"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- FILTERS AND TABLE CONTAINER -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-8">
+            <!-- TABLE HEADER + CONTROLS -->
+            <div class="p-6 border-b border-slate-200 bg-slate-50/50 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Left: Title -->
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Booking Registry</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Manage details, deposits, and schedule for your guests</p>
+                </div>
+
+                <!-- Right: Interactive Controls -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <!-- Search Input -->
+                    <div class="relative flex-grow sm:max-w-xs">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                        </span>
+                        <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Search guest name..." class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all bg-white placeholder-slate-400">
+                    </div>
+
+                    <!-- Deposit Status Filter -->
+                    <select id="filter-deposit" onchange="applyFilters()" class="px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition bg-white text-slate-600 font-medium">
+                        <option value="all">All Payments</option>
+                        <option value="paid">Deposit Paid</option>
+                        <option value="unpaid">Deposit Unpaid</option>
+                    </select>
+
+                    <!-- Stay Status Filter -->
+                    <select id="filter-status" onchange="applyFilters()" class="px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition bg-white text-slate-600 font-medium">
+                        <option value="all">All Stays</option>
+                        <option value="Upcoming">Upcoming</option>
+                        <option value="Active">Currently Active</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- TABLE CONTENT (Responsive Wrapper) -->
+            <div class="overflow-x-auto w-full">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 bg-slate-50/50 text-slate-400 text-[11px] font-bold tracking-wider uppercase">
+                            <th class="py-4 px-6">Guest Info</th>
+                            <th class="py-4 px-6">Dates & Stay Duration</th>
+                            <th class="py-4 px-6 text-center">People Count</th>
+                            <th class="py-4 px-6">Financial Balance</th>
+                            <th class="py-4 px-6 text-center">Deposit Status</th>
+                            <th class="py-4 px-6 text-center">Stay Status</th>
+                            <th class="py-4 px-6 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-tbody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Bookings will be loaded here dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- EMPTY STATE PLACEHOLDER -->
+            <div id="empty-state" class="hidden flex-col items-center justify-center py-16 px-4 text-center">
+                <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-4">
+                    <i data-lucide="inbox" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-base font-semibold text-slate-800">No bookings found</h3>
+                <p class="text-slate-500 text-xs mt-1 max-w-sm">Try adjusting your filters or search criteria, or add a brand new booking log to get started.</p>
+                <button onclick="openBookingModal()" class="mt-4 bg-amber-50 text-amber-700 hover:bg-amber-100 font-semibold text-xs px-4 py-2 rounded-xl border border-amber-200/50 transition">
+                    Add First Booking
+                </button>
+            </div>
+
+            <!-- TABLE FOOTER / COUNTER -->
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-medium">
+                <div id="row-count">Showing 0 of 0 bookings</div>
+                <div class="flex items-center gap-1">
+                    <span>* Status is automatically calculated based on system dates.</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <p>&copy; 2026 CozyHaven. Developed for easy GitHub deployment.</p>
+            <div class="flex items-center gap-4">
+                <a href="https://pages.github.com/" target="_blank" class="hover:text-slate-600 transition flex items-center gap-1">
+                    <i data-lucide="github" class="w-3.5 h-3.5"></i> Powered by GitHub Pages
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ADD/EDIT BOOKING MODAL -->
+    <div id="booking-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity duration-300" onclick="closeBookingModal()"></div>
+        
+        <!-- Modal Content Container -->
+        <div class="bg-white rounded-3xl shadow-xl w-full max-w-lg relative z-10 overflow-hidden transform scale-95 transition-all duration-300 flex flex-col max-h-[90vh]">
+            <!-- Header -->
+            <div class="px-6 py-5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                <div>
+                    <h3 id="modal-title" class="text-lg font-bold text-slate-800">New Booking Details</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Please provide guest details below</p>
+                </div>
+                <button onclick="closeBookingModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-full hover:bg-slate-200/50 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Form -->
+            <form id="booking-form" onsubmit="saveBooking(event)" class="overflow-y-auto p-6 space-y-4 flex-grow">
+                <input type="hidden" id="booking-id">
+
+                <!-- Guest Name -->
+                <div>
+                    <label for="input-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Guest Full Name <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </span>
+                        <input type="text" id="input-name" required placeholder="Jane Doe" class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all">
+                    </div>
+                </div>
+
+                <!-- Contact Info Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="input-phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Phone Number</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                                <i data-lucide="phone" class="w-4 h-4"></i>
+                            </span>
+                            <input type="tel" id="input-phone" placeholder="+1 (555) 000-0000" class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="input-email" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Email Address</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                                <i data-lucide="mail" class="w-4 h-4"></i>
+                            </span>
+                            <input type="email" id="input-email" placeholder="jane@example.com" class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stay Dates Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="input-checkin" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Check-In Date <span class="text-rose-500">*</span></label>
+                        <input type="date" id="input-checkin" required onchange="calculateNightsAndDefaults()" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all">
+                    </div>
+                    <div>
+                        <label for="input-checkout" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Check-Out Date <span class="text-rose-500">*</span></label>
+                        <input type="date" id="input-checkout" required onchange="calculateNightsAndDefaults()" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all">
+                    </div>
+                </div>
+
+                <!-- Calculated Stay Info Banner -->
+                <div id="nights-banner" class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 flex items-center justify-between font-medium hidden">
+                    <span class="flex items-center gap-1.5"><i data-lucide="moon" class="w-4 h-4"></i> Duration of Stay:</span>
+                    <span id="nights-count" class="font-bold">0 Nights</span>
+                </div>
+
+                <!-- Guests and Unit Configuration Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="input-guests" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Number of Guests <span class="text-rose-500">*</span></label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                                <i data-lucide="users" class="w-4 h-4"></i>
+                            </span>
+                            <input type="number" id="input-guests" required min="1" max="50" placeholder="e.g. 2" class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="input-unit" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Unit/Room Selected</label>
+                        <select id="input-unit" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all text-slate-600">
+                            <option value="Main Suite">Main House Suite</option>
+                            <option value="Cabin A">Forest Cabin A</option>
+                            <option value="Cabin B">Lakefront Cabin B</option>
+                            <option value="Loft Apartment">Modern Loft Studio</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Payments Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <div>
+                        <label for="input-total" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Total Amount ($)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                                <strong>$</strong>
+                            </span>
+                            <input type="number" id="input-total" step="0.01" min="0" placeholder="0.00" class="w-full pl-8 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="input-deposit" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Deposit Amount ($)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                                <strong>$</strong>
+                            </span>
+                            <input type="number" id="input-deposit" step="0.01" min="0" placeholder="0.00" class="w-full pl-8 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Flags & Notes -->
+                <div class="space-y-3 pt-2">
+                    <!-- Checkbox for Deposit Status -->
+                    <label class="flex items-start gap-3 cursor-pointer select-none">
+                        <input type="checkbox" id="input-deposit-paid" class="mt-1 w-4.5 h-4.5 rounded border-slate-300 text-amber-600 focus:ring-amber-500 transition cursor-pointer">
+                        <div>
+                            <span class="block text-sm font-medium text-slate-700">Has the deposit been paid?</span>
+                            <span class="block text-xs text-slate-400">Enable if the initial holding deposit has cleared.</span>
+                        </div>
+                    </label>
+
+                    <!-- Text area notes -->
+                    <div>
+                        <label for="input-notes" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Special Requests / Notes</label>
+                        <textarea id="input-notes" rows="2" placeholder="Dietary restrictions, check-in requirements, extra bedding..." class="w-full px-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50 focus:bg-white transition-all"></textarea>
+                    </div>
+                </div>
+
+                <!-- Footer Buttons inside scroll area -->
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeBookingModal()" class="px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition active:scale-95">
+                        Cancel
+                    </button>
+                    <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm transition active:scale-95">
+                        Save Reservation
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION STACK -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full"></div>
+
+    <!-- APP SCRIPTS -->
+    <script>
+        // Default Sample Data to populate the dashboard immediately
+        const INITIAL_SAMPLE_DATA = [
+            {
+                id: "booking-101",
+                guestName: "Samantha Miller",
+                email: "sam.miller@outlook.com",
+                phone: "+1 (415) 890-3421",
+                checkIn: getOffsetDate(-3),
+                checkOut: getOffsetDate(2),
+                guestsCount: 4,
+                unit: "Cabin A",
+                totalPrice: 450.00,
+                depositPaid: true,
+                depositAmount: 150.00,
+                notes: "Requesting late check-out at 1:00 PM if possible. Bringing a Golden Retriever."
+            },
+            {
+                id: "booking-102",
+                guestName: "Oliver Zhang",
+                email: "ozhang@gmail.com",
+                phone: "+1 (628) 293-1155",
+                checkIn: getOffsetDate(5),
+                checkOut: getOffsetDate(10),
+                guestsCount: 2,
+                unit: "Loft Apartment",
+                totalPrice: 750.00,
+                depositPaid: true,
+                depositAmount: 200.00,
+                notes: "Celebrating 2nd wedding anniversary. Please prepare welcome card."
+            },
+            {
+                id: "booking-103",
+                guestName: "Emma Watson",
+                email: "emma.watson@domain.co.uk",
+                phone: "+44 7911 123456",
+                checkIn: getOffsetDate(14),
+                checkOut: getOffsetDate(17),
+                guestsCount: 1,
+                unit: "Cabin B",
+                totalPrice: 380.00,
+                depositPaid: false,
+                depositAmount: 100.00,
+                notes: "Travelling for remote research project. Needs stable High-speed WiFi access."
+            },
+            {
+                id: "booking-104",
+                guestName: "The Henderson Family",
+                email: "david.henderson@family.com",
+                phone: "+1 (312) 555-8933",
+                checkIn: getOffsetDate(-10),
+                checkOut: getOffsetDate(-6),
+                guestsCount: 6,
+                unit: "Main Suite",
+                totalPrice: 1200.00,
+                depositPaid: true,
+                depositAmount: 400.00,
+                notes: "Checked out successfully. Left feedback: Perfect mountain retreat!"
+            }
+        ];
+
+        // Global State Array
+        let bookings = [];
+
+        // Helper: Date generation relative to today for dynamic demo context
+        function getOffsetDate(daysOffset) {
+            const date = new Date();
+            date.setDate(date.getDate() + daysOffset);
+            return date.toISOString().split('T')[0];
+        }
+
+        // INITIALIZATION
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            initializeIcons();
+            applyFilters();
+            updateHostGreeting();
+        });
+
+        // Dynamic System Greeting
+        function updateHostGreeting() {
+            const hr = new Date().getHours();
+            let greet = "Good Day";
+            if (hr < 12) greet = "Good Morning";
+            else if (hr < 17) greet = "Good Afternoon";
+            else greet = "Good Evening";
+            
+            document.getElementById('welcome-text').innerText = `${greet}, Homestay Host!`;
+        }
+
+        function initializeIcons() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        }
+
+        // LOAD FROM LOCAL STORAGE OR FALLBACK TO SAMPLE DATA
+        function loadState() {
+            const savedBookings = localStorage.getItem('cozyhaven_bookings');
+            if (savedBookings) {
+                try {
+                    bookings = JSON.parse(savedBookings);
+                } catch (e) {
+                    bookings = [...INITIAL_SAMPLE_DATA];
+                    saveToLocalStorage();
+                }
+            } else {
+                bookings = [...INITIAL_SAMPLE_DATA];
+                saveToLocalStorage();
+            }
+        }
+
+        // SAVE STATE
+        function saveToLocalStorage() {
+            localStorage.setItem('cozyhaven_bookings', JSON.stringify(bookings));
+        }
+
+        // CRITICAL METRICS COMPILING
+        function calculateMetrics() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            const total = bookings.length;
+
+            let totalDepositsRequired = 0;
+            let paidDeposits = 0;
+            let totalVisitors = 0;
+            let projectedIncome = 0;
+
+            bookings.forEach(b => {
+                const dep = parseFloat(b.depositAmount) || 0;
+                const totVal = parseFloat(b.totalPrice) || 0;
+                const visitors = parseInt(b.guestsCount) || 0;
+
+                totalDepositsRequired++;
+                if (b.depositPaid) {
+                    paidDeposits++;
+                }
+
+                // Count active and future stays for upcoming volume tracking
+                if (b.checkOut >= todayStr) {
+                    totalVisitors += visitors;
+                }
+
+                projectedIncome += totVal;
+            });
+
+            // Set UI Metrics
+            document.getElementById('stat-total-bookings').innerText = total;
+            document.getElementById('stat-total-sub').innerText = `${bookings.filter(b => b.checkIn > todayStr).length} Upcoming`;
+            
+            document.getElementById('stat-deposit-paid').innerText = `${paidDeposits} / ${totalDepositsRequired}`;
+            const ratio = totalDepositsRequired > 0 ? (paidDeposits / totalDepositsRequired) * 100 : 0;
+            document.getElementById('stat-deposit-progress').style.width = `${ratio}%`;
+
+            document.getElementById('stat-total-people').innerText = totalVisitors;
+            document.getElementById('stat-revenue').innerText = `$${projectedIncome.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        // CONVERT STRING DATES TO STATS
+        function getStayStatus(checkIn, checkOut) {
+            const todayStr = new Date().toISOString().split('T')[0];
+            if (checkOut < todayStr) return "Completed";
+            if (checkIn <= todayStr && checkOut >= todayStr) return "Active";
+            return "Upcoming";
+        }
+
+        // FILTER AND RENDER ENGINE
+        function applyFilters() {
+            const searchVal = document.getElementById('filter-search').value.toLowerCase().trim();
+            const depositVal = document.getElementById('filter-deposit').value;
+            const statusVal = document.getElementById('filter-status').value;
+
+            const filtered = bookings.filter(b => {
+                // Search query matching Name or Unit or Notes
+                const matchesSearch = b.guestName.toLowerCase().includes(searchVal) || 
+                                      (b.unit && b.unit.toLowerCase().includes(searchVal)) ||
+                                      (b.notes && b.notes.toLowerCase().includes(searchVal));
+                
+                // Deposit status matching
+                let matchesDeposit = true;
+                if (depositVal === "paid") matchesDeposit = b.depositPaid === true;
+                if (depositVal === "unpaid") matchesDeposit = b.depositPaid === false;
+
+                // Stay status calculations
+                const computedStatus = getStayStatus(b.checkIn, b.checkOut);
+                let matchesStatus = true;
+                if (statusVal !== "all") matchesStatus = computedStatus === statusVal;
+
+                return matchesSearch && matchesDeposit && matchesStatus;
+            });
+
+            renderBookingsTable(filtered);
+            calculateMetrics();
+        }
+
+        // TABLE INJECTOR
+        function renderBookingsTable(items) {
+            const tbody = document.getElementById('bookings-tbody');
+            const emptyState = document.getElementById('empty-state');
+            const rowCount = document.getElementById('row-count');
+
+            tbody.innerHTML = '';
+            rowCount.innerText = `Showing ${items.length} of ${bookings.length} bookings`;
+
+            if (items.length === 0) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                tbody.classList.add('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+                tbody.classList.remove('hidden');
+            }
+
+            // Sort logic: Keep upcoming/current on top, oldest completed at bottom
+            items.sort((a, b) => {
+                if (a.checkIn !== b.checkIn) {
+                    return a.checkIn > b.checkIn ? 1 : -1;
+                }
+                return 0;
+            });
+
+            items.forEach(b => {
+                const stayStatus = getStayStatus(b.checkIn, b.checkOut);
+                
+                // Style variables
+                let statusBadge = "";
+                if (stayStatus === "Active") {
+                    statusBadge = `<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full text-xs font-semibold border border-emerald-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Active
+                    </span>`;
+                } else if (stayStatus === "Completed") {
+                    statusBadge = `<span class="inline-flex items-center gap-1 bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full text-xs font-semibold">
+                        <i data-lucide="check" class="w-3.5 h-3.5"></i> Completed
+                    </span>`;
+                } else {
+                    statusBadge = `<span class="inline-flex items-center gap-1 bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full text-xs font-semibold border border-amber-100">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i> Upcoming
+                    </span>`;
+                }
+
+                const depositBadge = b.depositPaid 
+                    ? `<button onclick="toggleDeposit('${b.id}')" class="group inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full text-xs font-bold border border-emerald-200/50 hover:bg-emerald-100 transition cursor-pointer" title="Click to toggle unpaid">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Paid
+                       </button>`
+                    : `<button onclick="toggleDeposit('${b.id}')" class="group inline-flex items-center gap-1.5 bg-rose-50 text-rose-800 px-3 py-1 rounded-full text-xs font-bold border border-rose-200/50 hover:bg-rose-100 transition cursor-pointer" title="Click to toggle paid">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> Unpaid
+                       </button>`;
+
+                // Math helper nights count
+                const duration = Math.max(1, Math.round((new Date(b.checkOut) - new Date(b.checkIn)) / (1000 * 60 * 60 * 24)));
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/70 transition-colors group/row";
+                tr.innerHTML = `
+                    <td class="py-4 px-6">
+                        <div class="font-semibold text-slate-800 text-base flex items-center gap-1">
+                            ${b.guestName}
+                        </div>
+                        <div class="text-xs text-slate-400 mt-0.5 flex flex-wrap items-center gap-y-1 gap-x-2">
+                            ${b.email ? `<span class="flex items-center gap-1"><i data-lucide="mail" class="w-3 h-3"></i> ${b.email}</span>` : ''}
+                            ${b.phone ? `<span class="flex items-center gap-1"><i data-lucide="phone" class="w-3 h-3"></i> ${b.phone}</span>` : ''}
+                        </div>
+                    </td>
+                    <td class="py-4 px-6">
+                        <div class="text-xs text-slate-400 flex items-center gap-1.5">
+                            <span class="bg-slate-100 text-slate-700 font-bold px-1.5 py-0.5 rounded">${formatShortDate(b.checkIn)}</span>
+                            <i data-lucide="arrow-right" class="w-3 h-3 text-slate-300"></i>
+                            <span class="bg-slate-100 text-slate-700 font-bold px-1.5 py-0.5 rounded">${formatShortDate(b.checkOut)}</span>
+                        </div>
+                        <div class="text-[11px] font-bold text-amber-700 mt-1 flex items-center gap-1">
+                            <i data-lucide="moon" class="w-3.5 h-3.5"></i> ${duration} ${duration === 1 ? 'Night' : 'Nights'} &bull; <span class="text-slate-500 font-normal">${b.unit || 'Main Suite'}</span>
+                        </div>
+                    </td>
+                    <td class="py-4 px-6 text-center">
+                        <div class="inline-flex items-center justify-center bg-slate-100 text-slate-700 font-bold px-3 py-1 rounded-lg text-sm gap-1">
+                            <i data-lucide="users" class="w-3.5 h-3.5 text-slate-400"></i> ${b.guestsCount}
+                        </div>
+                    </td>
+                    <td class="py-4 px-6">
+                        <div class="font-bold text-slate-800">$${(parseFloat(b.totalPrice) || 0).toFixed(2)}</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Dep: $${(parseFloat(b.depositAmount) || 0).toFixed(2)}</div>
+                    </td>
+                    <td class="py-4 px-6 text-center">
+                        ${depositBadge}
+                    </td>
+                    <td class="py-4 px-6 text-center">
+                        ${statusBadge}
+                    </td>
+                    <td class="py-4 px-6 text-right">
+                        <div class="flex items-center justify-end gap-1 opacity-90 sm:opacity-0 sm:group-hover/row:opacity-100 transition-opacity duration-150">
+                            <button onclick="editBooking('${b.id}')" class="p-2 text-slate-500 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition" title="Edit booking details">
+                                <i data-lucide="edit" class="w-4.5 h-4.5"></i>
+                            </button>
+                            <button onclick="deleteBookingPrompt('${b.id}', '${b.guestName.replace(/'/g, "\\'")}')" class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Delete record">
+                                <i data-lucide="trash-2" class="w-4.5 h-4.5"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            initializeIcons();
+        }
+
+        // DATE FORMATTING HELPERS
+        function formatShortDate(dateStr) {
+            if (!dateStr) return '';
+            const [year, month, day] = dateStr.split('-');
+            const d = new Date(year, month - 1, day);
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
+        }
+
+        // NIGHTS CALCULATOR FOR INPUT FORM
+        function calculateNightsAndDefaults() {
+            const inVal = document.getElementById('input-checkin').value;
+            const outVal = document.getElementById('input-checkout').value;
+            const banner = document.getElementById('nights-banner');
+            const counter = document.getElementById('nights-count');
+
+            if (inVal && outVal) {
+                const date1 = new Date(inVal);
+                const date2 = new Date(outVal);
+                const diffTime = date2 - date1;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                if (diffDays > 0) {
+                    banner.classList.remove('hidden');
+                    counter.innerText = `${diffDays} ${diffDays === 1 ? 'Night' : 'Nights'}`;
+                    
+                    // Simple logic to default pricing if empty to save user time ($150 per night)
+                    const totalInput = document.getElementById('input-total');
+                    const depositInput = document.getElementById('input-deposit');
+                    if (!totalInput.value) {
+                        const calculatedTotal = diffDays * 150;
+                        totalInput.value = calculatedTotal.toFixed(2);
+                        if (!depositInput.value) {
+                            depositInput.value = (calculatedTotal * 0.3).toFixed(2); // 30% standard deposit
+                        }
+                    }
+                } else {
+                    banner.classList.add('hidden');
+                }
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        // MODAL TOGGLES
+        function openBookingModal() {
+            document.getElementById('booking-form').reset();
+            document.getElementById('booking-id').value = '';
+            document.getElementById('modal-title').innerText = 'New Booking Details';
+            document.getElementById('nights-banner').classList.add('hidden');
+            
+            // Set standard defaults (e.g. today checkin, tomorrow checkout)
+            const today = new Date();
+            const tomorrow = new Date();
+            tomorrow.setDate(today.getDate() + 1);
+
+            document.getElementById('input-checkin').value = today.toISOString().split('T')[0];
+            document.getElementById('input-checkout').value = tomorrow.toISOString().split('T')[0];
+            document.getElementById('input-guests').value = 2;
+            calculateNightsAndDefaults();
+
+            const modal = document.getElementById('booking-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.querySelector('.bg-white').classList.remove('scale-95');
+                modal.querySelector('.bg-white').classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('booking-modal');
+            modal.querySelector('.bg-white').classList.remove('scale-100');
+            modal.querySelector('.bg-white').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 150);
+        }
+
+        // Alias
+        window.closeBookingModal = closeModal;
+
+        // FORM SAVING
+        function saveBooking(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('booking-id').value;
+            const guestName = document.getElementById('input-name').value.trim();
+            const email = document.getElementById('input-email').value.trim();
+            const phone = document.getElementById('input-phone').value.trim();
+            const checkIn = document.getElementById('input-checkin').value;
+            const checkOut = document.getElementById('input-checkout').value;
+            const guestsCount = parseInt(document.getElementById('input-guests').value) || 1;
+            const unit = document.getElementById('input-unit').value;
+            const totalPrice = parseFloat(document.getElementById('input-total').value) || 0;
+            const depositAmount = parseFloat(document.getElementById('input-deposit').value) || 0;
+            const depositPaid = document.getElementById('input-deposit-paid').checked;
+            const notes = document.getElementById('input-notes').value.trim();
+
+            if (checkOut <= checkIn) {
+                showToast("Check-out date must be strictly after check-in date", "error");
+                return;
+            }
+
+            if (id) {
+                // Update Existing
+                const index = bookings.findIndex(b => b.id === id);
+                if (index !== -1) {
+                    bookings[index] = { id, guestName, email, phone, checkIn, checkOut, guestsCount, unit, totalPrice, depositAmount, depositPaid, notes };
+                    showToast(`Updated entry for ${guestName}`, "success");
+                }
+            } else {
+                // Create New Unique Id
+                const newId = 'booking-' + Date.now();
+                bookings.push({ id: newId, guestName, email, phone, checkIn, checkOut, guestsCount, unit, totalPrice, depositAmount, depositPaid, notes });
+                showToast(`Successfully registered ${guestName}`, "success");
+            }
+
+            saveToLocalStorage();
+            closeModal();
+            applyFilters();
+        }
+
+        // QUICK TOGGLE DEPOSIT STATUS DIRECTLY FROM TABLE
+        function toggleDeposit(id) {
+            const index = bookings.findIndex(b => b.id === id);
+            if (index !== -1) {
+                bookings[index].depositPaid = !bookings[index].depositPaid;
+                saveToLocalStorage();
+                applyFilters();
+                const status = bookings[index].depositPaid ? "Paid" : "Unpaid";
+                showToast(`Payment marked as ${status} for ${bookings[index].guestName}`, "success");
+            }
+        }
+
+        // EDIT BOOKING LOADER
+        function editBooking(id) {
+            const b = bookings.find(item => item.id === id);
+            if (!b) return;
+
+            document.getElementById('booking-id').value = b.id;
+            document.getElementById('input-name').value = b.guestName;
+            document.getElementById('input-email').value = b.email || '';
+            document.getElementById('input-phone').value = b.phone || '';
+            document.getElementById('input-checkin').value = b.checkIn;
+            document.getElementById('input-checkout').value = b.checkOut;
+            document.getElementById('input-guests').value = b.guestsCount;
+            document.getElementById('input-unit').value = b.unit || 'Main Suite';
+            document.getElementById('input-total').value = b.totalPrice;
+            document.getElementById('input-deposit').value = b.depositAmount;
+            document.getElementById('input-deposit-paid').checked = b.depositPaid;
+            document.getElementById('input-notes').value = b.notes || '';
+
+            document.getElementById('modal-title').innerText = 'Modify Booking Details';
+            calculateNightsAndDefaults();
+
+            // Slide in modal
+            const modal = document.getElementById('booking-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.querySelector('.bg-white').classList.remove('scale-95');
+                modal.querySelector('.bg-white').classList.add('scale-100');
+            }, 10);
+        }
+
+        // CUSTOM DELETE PROMPT (Never use browser alert/confirm)
+        function deleteBookingPrompt(id, guestName) {
+            // Setup a simple toast notification with actual action trigger to act as custom dialog safely
+            const toast = document.createElement('div');
+            toast.className = "bg-slate-900 text-white rounded-2xl shadow-xl p-4 border border-slate-700/50 flex flex-col gap-3 transform translate-y-2 opacity-0 transition-all duration-300";
+            toast.innerHTML = `
+                <div>
+                    <h4 class="font-bold text-sm">Delete Booking?</h4>
+                    <p class="text-xs text-slate-300 mt-1">Are you sure you want to remove the booking ledger for <strong>${guestName}</strong>?</p>
+                </div>
+                <div class="flex items-center justify-end gap-2 text-xs">
+                    <button id="toast-cancel" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">Cancel</button>
+                    <button id="toast-confirm" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg font-bold transition">Delete</button>
+                </div>
+            `;
+            const container = document.getElementById('toast-container');
+            container.appendChild(toast);
+
+            // Animate In
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 50);
+
+            // Events
+            const handleCancel = () => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            };
+
+            const handleConfirm = () => {
+                bookings = bookings.filter(b => b.id !== id);
+                saveToLocalStorage();
+                applyFilters();
+                showToast(`Removed booking record of ${guestName}`, "success");
+                handleCancel();
+            };
+
+            toast.querySelector('#toast-cancel').addEventListener('click', handleCancel);
+            toast.querySelector('#toast-confirm').addEventListener('click', handleConfirm);
+        }
+
+        // TOAST ENGINE (Custom non-blocking notifications)
+        function showToast(message, type = "success") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let iconCode = `<i data-lucide="info" class="w-5 h-5 text-sky-500"></i>`;
+            let borderStyle = "border-sky-500/20";
+            if (type === "success") {
+                iconCode = `<i data-lucide="check-circle" class="w-5 h-5 text-emerald-500"></i>`;
+                borderStyle = "border-emerald-500/20";
+            } else if (type === "error") {
+                iconCode = `<i data-lucide="alert-triangle" class="w-5 h-5 text-rose-500"></i>`;
+                borderStyle = "border-rose-500/20";
+            }
+
+            toast.className = `bg-white/95 backdrop-blur-md text-slate-800 p-4 rounded-2xl shadow-xl flex items-start gap-3 border ${borderStyle} transform translate-y-2 opacity-0 transition-all duration-300 max-w-sm w-full`;
+            toast.innerHTML = `
+                <div class="flex-shrink-0 mt-0.5">${iconCode}</div>
+                <div class="flex-grow">
+                    <p class="text-xs font-semibold leading-relaxed">${message}</p>
+                </div>
+                <button class="toast-close text-slate-300 hover:text-slate-600 transition flex-shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            `;
+
+            container.appendChild(toast);
+            initializeIcons();
+
+            // Animate In
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 50);
+
+            const closeFn = () => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            };
+
+            toast.querySelector('.toast-close').addEventListener('click', closeFn);
+
+            // Auto Close after 4s
+            setTimeout(closeFn, 4000);
+        }
+
+        // EXPORT DATA TO JSON FILE
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(bookings, null, 2));
+            const dlAnchorElem = document.createElement('a');
+            dlAnchorElem.setAttribute("href", dataStr);
+            dlAnchorElem.setAttribute("download", `cozyhaven_bookings_backup_${new Date().toISOString().split('T')[0]}.json`);
+            dlAnchorElem.click();
+            showToast("Successfully downloaded dashboard backup!", "success");
+        }
+
+        // IMPORT DATA FROM JSON FILE
+        function importData(event) {
+            const input = event.target;
+            const reader = new FileReader();
+            
+            reader.onload = function(){
+                try {
+                    const imported = JSON.parse(reader.result);
+                    if (Array.isArray(imported)) {
+                        // Very simple verification structure check
+                        if (imported.length > 0 && (!imported[0].guestName || !imported[0].checkIn)) {
+                            showToast("Error: JSON format looks invalid.", "error");
+                            return;
+                        }
+                        bookings = imported;
+                        saveToLocalStorage();
+                        applyFilters();
+                        showToast(`Successfully restored ${imported.length} bookings!`, "success");
+                    } else {
+                        showToast("Failed to parse JSON backup. Format must be an array.", "error");
+                    }
+                } catch (e) {
+                    showToast("Corrupt or invalid backup file.", "error");
+                }
+            };
+            
+            if (input.files && input.files[0]) {
+                reader.readAsText(input.files[0]);
+            }
+            // Reset input so it can be re-triggered for the same file
+            input.value = '';
+        }
+    </script>
+</body>
+</html>
